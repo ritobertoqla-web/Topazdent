@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: topazedent-hup
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+      - key: ADMIN_PASSCODE
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

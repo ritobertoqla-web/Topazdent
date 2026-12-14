@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>topazedent.hup — Manual Video Quality Enhancement</title>
+    <meta
+      name="description"
+      content="topazedent.hup — Global manual video enhancement studio supporting up to 8K raw footage, custom sharpen intensity, tracking codes, and full-quality delivery."
+    />
+    <meta property="og:title" content="topazedent.hup — Manual Video Quality Enhancement" />
+    <meta
+      property="og:description"
+      content="topazedent.hup — Global manual video enhancement studio supporting up to 8K raw footage and full-quality delivery."
+    />
+    <meta name="theme-color" content="#09090B" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="topazedent" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./pwa-192x192.png" />
+    <link rel="shortcut icon" href="./pwa-192x192.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#09090B] text-zinc-100 antialiased selection:bg-amber-500/30 selection:text-amber-100">
+    <div id="root">
+      <div
+        id="topaz-boot-fallback"
+        style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#09090B;color:#f4f4f5;font-family:system-ui,-apple-system,sans-serif;padding:24px;text-align:center;gap:12px;"
+      >
+        <div style="font-size:20px;font-weight:700;color:#fbbf24;">topazedent.hup</div>
+        <div style="font-size:13px;color:#a1a1aa;">جاري تشغيل الاستوديو... · Loading studio...</div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        window.__TOPAZ_BOOTED__ = false;
+        function purgeCachesAndSw() {
+          var ops = [];
+          try {
+            if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+              ops.push(
+                navigator.serviceWorker.getRegistrations().then(function (regs) {
+                  return Promise.all(regs.map(function (r) { return r.unregister(); }));
+                })
+              );
+            }
+          } catch (e) {}
+          try {
+            if ('caches' in window && window.caches.keys) {
+              ops.push(
+                window.caches.keys().then(function (keys) {
+                  return Promise.all(keys.map(function (k) { return window.caches.delete(k); }));
+                })
+              );
+            }
+          } catch (e) {}
+          return Promise.all(ops).catch(function () {});
+        }
+        function showRecoveryPanel() {
+          var root = document.getElementById('root');
+          if (!root || window.__TOPAZ_BOOTED__) return;
+          root.innerHTML =
+            '<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#09090B;color:#f4f4f5;font-family:system-ui,-apple-system,sans-serif;padding:24px;text-align:center;gap:14px;">' +
+            '<div style="font-size:20px;font-weight:700;color:#fbbf24;">topazedent.hup</div>' +
+            '<div style="max-width:440px;font-size:14px;line-height:1.7;color:#d4d4d8;">تعذر تحميل موارد الصفحة حالياً. يرجى الضغط على إعادة المحاولة لتحديث الاتصال.<br/>Unable to load studio resources right now. Please tap Reload Studio to reconnect.</div>' +
+            '<button id="topaz-recover-btn" type="button" style="background:#f59e0b;color:#09090b;border:none;border-radius:10px;padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer;">إعادة المحاولة · Reload Studio</button>' +
+            '</div>';
+          var btn = document.getElementById('topaz-recover-btn');
+          if (btn) {
+            btn.onclick = function () {
+              purgeCachesAndSw().then(function () {
+                window.location.reload();
+              });
+            };
+          }
+        }
+        window.__topazRecoverBoot = function () {
+          if (window.__TOPAZ_BOOTED__) return;
+          showRecoveryPanel();
+        };
+        window.addEventListener('error', function (ev) {
+          var target = ev && ev.target;
+          if (target && (target.tagName === 'SCRIPT' || target.tagName === 'LINK')) {
+            window.setTimeout(function () {
+              if (!window.__TOPAZ_BOOTED__) {
+                showRecoveryPanel();
+              }
+            }, 1500);
+          }
+        }, true);
+        window.addEventListener('vite:preloadError', function (ev) {
+          if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+          showRecoveryPanel();
+        });
+        window.setTimeout(function () {
+          if (!window.__TOPAZ_BOOTED__) {
+            showRecoveryPanel();
+          }
+        }, 20000);
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
